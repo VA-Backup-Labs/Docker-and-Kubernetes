@@ -114,7 +114,7 @@ docker info
           │        Port 80:80           │
           │              │              │
           │  ┌───────────▼───────────┐  │
-          │  │   itth-bridge Network │  │
+          │  │   vyomanant-bridge Network │  │
           │  │                       │  │
           │  │ ┌───────────────────┐ │  │
           │  │ │     wordpress     │ │  │
@@ -144,11 +144,11 @@ docker info
 
 | Component           | Purpose                            |
 | ------------------- | ---------------------------------- |
-| `itth-wordpress:v1` | Custom WordPress Docker image      |
+| `vyomanant-wordpress:v1` | Custom WordPress Docker image      |
 | `wordpress`         | WordPress application container    |
 | `mysql:8.4`         | Official MySQL Docker image        |
 | `mysql`             | MySQL database container           |
-| `itth-bridge`       | User-defined Docker bridge network |
+| `vyomanant-bridge`       | User-defined Docker bridge network |
 | `mysql-data`        | Persistent MySQL database storage  |
 | Port `80`           | External application access        |
 | Port `3306`         | Internal database communication    |
@@ -259,7 +259,7 @@ PHP-FPM is not required in this architecture because Apache uses `libapache2-mod
 ## **🔹 Step 3 — Build the Docker Image**
 
 ```
-docker build -t itth-wordpress:v1 .
+docker build -t vyomanant-wordpress:v1 .
 ```
 
 ### **Command Explanation**
@@ -268,7 +268,7 @@ docker build -t itth-wordpress:v1 .
 | ---------------- | ---------------------------------- |
 | `docker build`   | Builds a Docker image              |
 | `-t`             | Assigns an image name and tag      |
-| `itth-wordpress` | Image name                         |
+| `vyomanant-wordpress` | Image name                         |
 | `v1`             | Image tag                          |
 | `.`              | Current directory as build context |
 
@@ -282,7 +282,7 @@ docker images
 
 ```
 REPOSITORY        TAG
-itth-wordpress    v1
+vyomanant-wordpress    v1
 ubuntu            26.04
 ```
 
@@ -295,7 +295,7 @@ The Ubuntu base image may not appear separately depending on the Docker builder 
 ## **🔹 Step 4 — Create a Custom Docker Bridge Network**
 
 ```
-docker network create --driver bridge itth-bridge
+docker network create --driver bridge vyomanant-bridge
 ```
 
 Verify the network.
@@ -308,7 +308,7 @@ docker network ls
 
 ```
 NETWORK ID     NAME          DRIVER    SCOPE
-xxxxxxxxxxxx   itth-bridge   bridge    local
+xxxxxxxxxxxx   vyomanant-bridge   bridge    local
 ```
 
 **Why It Matters:** Containers connected to a user-defined bridge network can communicate with each other using their container names.
@@ -345,7 +345,7 @@ local     mysql-data
 Use the official MySQL 8.4 LTS Docker image.
 
 ```
-docker run -d --network itth-bridge --name mysql \
+docker run -d --network vyomanant-bridge --name mysql \
 -e MYSQL_DATABASE=wordpress \
 -e MYSQL_USER=admin \
 -e MYSQL_PASSWORD='WpLab@2026_DB' \
@@ -364,7 +364,7 @@ mysql:8.4
 | Database Username | `admin`           |
 | Database Password | `WpLab@2026_DB`   |
 | Root Password     | `MySQL@2026_Root` |
-| Network           | `itth-bridge`     |
+| Network           | `vyomanant-bridge`     |
 | Volume            | `mysql-data`      |
 | Database Port     | `3306`            |
 
@@ -430,9 +430,9 @@ exit;
 ## **🔹 Step 8 — Launch the WordPress Container**
 
 ```
-docker run -d --network itth-bridge --name wordpress \
+docker run -d --network vyomanant-bridge --name wordpress \
 -p 80:80 \
-itth-wordpress:v1
+vyomanant-wordpress:v1
 ```
 
 ### **Command Explanation**
@@ -443,7 +443,7 @@ itth-wordpress:v1
 | `--network`         | Connects the container to the custom network |
 | `--name`            | Assigns a container name                     |
 | `-p 80:80`          | Maps EC2 port 80 to container port 80        |
-| `itth-wordpress:v1` | Custom Docker image                          |
+| `vyomanant-wordpress:v1` | Custom Docker image                          |
 
 Verify both containers.
 
@@ -455,7 +455,7 @@ docker ps
 
 ```
 CONTAINER ID   IMAGE               STATUS    PORTS                 NAMES
-xxxxxxxxxxxx   itth-wordpress:v1   Up        0.0.0.0:80->80/tcp    wordpress
+xxxxxxxxxxxx   vyomanant-wordpress:v1   Up        0.0.0.0:80->80/tcp    wordpress
 xxxxxxxxxxxx   mysql:8.4           Up        3306/tcp, 33060/tcp    mysql
 ```
 
@@ -508,7 +508,7 @@ Docker Internal DNS
 MySQL Container : 3306
 ```
 
-Both containers are connected to the `itth-bridge` network.
+Both containers are connected to the `vyomanant-bridge` network.
 
 Docker provides internal DNS resolution, allowing WordPress to communicate with MySQL using its container name.
 
@@ -583,7 +583,7 @@ docker exec mysql mysql --version
 ## **Verify Container Networking**
 
 ```
-docker network inspect itth-bridge
+docker network inspect vyomanant-bridge
 ```
 
 Verify that both containers are connected to the network:
@@ -623,7 +623,7 @@ Check the `Mounts` section for the `mysql-data` volume.
 
 | Verification          | Expected Result            |
 | --------------------- | -------------------------- |
-| Custom Docker image   | `itth-wordpress:v1` exists |
+| Custom Docker image   | `vyomanant-wordpress:v1` exists |
 | WordPress container   | Running                    |
 | MySQL container       | Running                    |
 | Docker bridge network | Both containers connected  |
@@ -683,7 +683,7 @@ docker exec wordpress chown -R www-data:www-data /var/www/html
 If the existing image contains outdated packages or WordPress files, rebuild it using:
 
 ```
-docker build --pull --no-cache -t itth-wordpress:v1 .
+docker build --pull --no-cache -t vyomanant-wordpress:v1 .
 ```
 
 - `--pull` checks for a newer base image.
@@ -776,7 +776,7 @@ docker rm wordpress mysql
 ## **Step 3 — Remove the Docker Network**
 
 ```
-docker network rm itth-bridge
+docker network rm vyomanant-bridge
 ```
 
 ## **Step 4 — Remove the Docker Volume**
@@ -790,7 +790,7 @@ docker volume rm mysql-data
 ## **Step 5 — Remove the Custom Docker Image**
 
 ```
-docker rmi itth-wordpress:v1
+docker rmi vyomanant-wordpress:v1
 ```
 
 ## **Step 6 — Verify Cleanup**
